@@ -2,7 +2,7 @@
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const frac = (a, b) => `<span class="f"><i>${ar(a)}</i><i>${ar(b)}</i></span>`;
-const fmt = s => esc(s).replace(/([٠-٩]+)\[(\d)\/(\d)\]/g, (_, n, a, b) => `<span class="mix">${n}${frac(a, b)}</span>`).replace(/\[(\d)\/(\d)\]/g, (_, a, b) => frac(a, b)).replace(/~~(.+?)~~/g, '<s>$1</s>').replace(/\{(.+?)\}/g, '<mark>$1</mark>');
+const fmt = s => esc(west(s)).replace(/(\d+(?:\.\d+)?°)/g, '<bdi dir="ltr">$1</bdi>').replace(/(\d+)\[(\d)\/(\d)\]/g, (_, n, a, b) => `<span class="mix">${n}${frac(a, b)}</span>`).replace(/\[(\d)\/(\d)\]/g, (_, a, b) => frac(a, b)).replace(/~~(.+?)~~/g, '<s>$1</s>').replace(/\{(.+?)\}/g, '<mark>$1</mark>');
 const ICONS = {
 cakes:'<path d="M8 50h48v6H8z" fill="#ffc933"/><path d="M12 28h40v22H12z" fill="#7a3a20"/><path d="M12 36h40v5H12z" fill="#fff3c9"/><path d="M10 28q0-8 8-8h28q8 0 8 8v5q-4 5-8 0-4 6-9 0-5 7-10 0-5 6-9 0-4 5-8 0z" fill="#ffb3c8"/><circle cx="32" cy="14" r="6" fill="#e8265c"/><path d="M33 9q1-5 6-6" stroke="#4d8a2c" stroke-width="2.500" fill="none"/>',
 sweets:'<path d="M8 32h48l-7 20q-1 3-4 3H19q-3 0-4-3z" fill="#e0a04a"/><path d="M18 34l4 20M32 34v20M46 34l-4 20" stroke="#b9772a" stroke-width="2.500"/><path d="M6 31q0-5 5-5h42q5 0 5 5t-5 5H11q-5 0-5-5z" fill="#f2bd6b"/><path d="M13 26q3-12 19-12t19 12z" fill="#6b2f1a"/><circle cx="24" cy="18" r="5" fill="#e8265c"/><circle cx="38" cy="16" r="5" fill="#e8265c"/>',
@@ -23,9 +23,10 @@ const catName = id => (CATEGORIES.find(c => c.id === id) || { name: '' }).name;
 // ---------- الوصفات: وصفات الدفتر + ما أضيف أو عُدّل ----------
 let over = load('mama-data', {}), pend = load('mama-pend', []), pendPics = load('mama-pend-pics', []);
 let BOOK = [], idx = [], cloud = 'phone';
+const tidy = r => ({ ...r, title: west(r.title), sub: west(r.sub || ''), check: (r.check || []).map(west), parts: r.parts.map(p => ({ ...p, h: west(p.h || ''), x: p.x.map(west) })) });
 function rebuild() {
   const base = RECIPES.map(r => over[r.id] || r), extra = Object.values(over).filter(r => !RECIPES.some(b => b.id === r.id)).sort((a, b) => a.at - b.at);
-  BOOK = [...base, ...extra].filter(r => !r.del);
+  BOOK = [...base, ...extra].filter(r => !r.del).map(tidy);
   idx = BOOK.map(r => { const t = norm([r.title, r.sub || '', r.keys || ''].join(' ')), b = norm(r.parts.flatMap(p => [p.h || '', ...p.x]).join(' ')); return { r, t: t + ' ' + same(t), b: b + ' ' + same(b) }; });
 }
 const byId = id => BOOK.find(r => r.id === id);
@@ -147,7 +148,7 @@ function recipe(r) {
   const hasI = r.parts.some(p => p.t === 'i'), hasS = r.parts.some(p => p.t === 's');
   return `<article>${bar(r, false)}<h2>${fmt(r.title)}</h2>${r.sub ? `<p class="sub">${fmt(r.sub)}</p>` : ''}
   <div class="row">${hasS ? `<a class="btn main" href="#k-${r.id}">${POT}ابدئي الطبخ</a>` : ''}<button class="btn" data-do="fav" data-v="${r.id}" aria-pressed="${fav.includes(r.id)}">${HEART}<span>${fav.includes(r.id) ? 'في المفضلة' : 'أضيفي للمفضلة'}</span></button></div>
-  ${hasI ? `<b>الكمية</b><div class="seg">${[[.5, 'نصف'], [1, 'عادية'], [2, 'ضعف'], [3, '٣ أضعاف']].map(([v, l]) => `<button data-do="scale" data-v="${v}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>${k === 1 ? '' : '<p class="hint">تغيّرت أرقام المقادير فقط. الطريقة والوقت مكتوبان للكمية العادية.</p>'}${unitBar(r, k)}` : ''}
+  ${hasI ? `<b>الكمية</b><div class="seg">${[[.5, 'نصف'], [1, 'عادية'], [2, 'ضعف'], [3, '3 أضعاف']].map(([v, l]) => `<button data-do="scale" data-v="${v}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>${k === 1 ? '' : '<p class="hint">تغيّرت أرقام المقادير فقط. الطريقة والوقت مكتوبان للكمية العادية.</p>'}${unitBar(r, k)}` : ''}
   ${r.parts.map(p => (p.h ? `<h3>${fmt(p.h)}</h3>` : '') + (p.t === 'i' ? `<ul class="ing">${p.x.map(x => `<li><label><input type="checkbox" data-tick="${n}" ${t.has(n++) ? 'checked' : ''}><span>${line(x, k)}</span></label></li>`).join('')}</ul>` : p.t === 's' ? `<ul class="steps">${p.x.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>` : `<div class="note">${p.x.map(x => `<p>${fmt(x)}</p>`).join('')}</div>`)).join('')}
   ${hasI ? `<div class="row"><button class="btn" data-do="toshop">${CART}أضيفي المقادير لقائمة التسوّق</button></div>` : ''}
   ${(r.check || []).length ? `<div class="check"><h3>للتأكد من الدفتر</h3><ul>${r.check.map(x => `<li>${fmt(x)}</li>`).join('')}</ul></div>` : ''}
@@ -175,7 +176,7 @@ function cook(r) {
 }
 
 // ماذا أطبخ بما عندي
-const need1 = n => n === 1 ? 'ينقصك شيء واحد' : n === 2 ? 'ينقصك شيئان' : 'ينقصك ٣ أشياء';
+const need1 = n => n === 1 ? 'ينقصك شيء واحد' : n === 2 ? 'ينقصك شيئان' : 'ينقصك 3 أشياء';
 const alt = g => g.map(ingName).join(' أو ');
 function pantry() {
   const freq = {}; BOOK.forEach(r => needOf(r).flat().forEach(i => freq[i] = (freq[i] || 0) + 1));
@@ -207,13 +208,13 @@ const swap = () => `<h2>بدائل المكونات</h2><p class="hint">اكتب
   ${subCard()}<h3>الأكثر سؤالاً</h3><div class="chips">${['egg', 'butter', 'milk', 'oil', 'sugar', 'flour', 'bakingpowder', 'vanilla', 'cocoa', 'creamcheese', 'condensed', 'qishta', 'whipcream', 'yogurt', 'honey', 'yeast', 'powdersugar', 'lemon'].map(i => `<button data-do="swapto" data-v="${i}">${ingName(i)}</button>`).join('')}</div>`;
 
 // تحويل المقاييس: المقادير، الفرن، القالب
-let conv = { n: '١', u: 'cup', i: 'flour', from: 4, to: 5, ...load('mama-conv', {}) };
+let conv = { n: '1', u: 'cup', i: 'flour', from: 4, to: 5, ...load('mama-conv', {}) }; conv.n = west(conv.n);
 const CONV_UNITS = [['cup', 'كوب'], ['tbsp', 'ملعقة كبيرة'], ['tsp', 'ملعقة صغيرة'], ['g', 'غرام'], ['ml', 'مل'], ['oz', 'أونصة']];
 const cupName = id => CUP_NAME[id] || ingName(id), CUP_IDS = Object.keys(CUP_G).sort((a, b) => cupName(a).localeCompare(cupName(b), 'ar'));
 function convOut() {
   const n = parseNum(conv.n), ml = toMl(n, conv.u, conv.i), g = toG(n, conv.u, conv.i);
-  if (!n) return '<p>اكتبي رقماً، مثل: ٢ أو ½ أو ٢٥٠</p>';
-  const dec = v => ar(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).replace('.', '٫');
+  if (!n) return '<p>اكتبي رقماً، مثل: 2 أو ½ أو 250</p>';
+  const dec = v => ar(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
   const rows = [['g', 'بالميزان', grams(g) + ' غرام'], ['cup', 'بالأكواب والملاعق', spoons(ml)], ['ml', 'بالمليلتر', grams(ml) + ' مل'], ['oz', 'بالأونصة', dec(g / 28.35) + ' أونصة']];
   return `<p>${niceNumber(n) && n < 20 ? fmt(niceNumber(n)) : dec(n)} ${CONV_UNITS.find(u => u[0] === conv.u)[1]} ${cupName(conv.i)} ≈</p>${rows.filter(r => r[0] !== conv.u && !(WORDS[conv.u] && r[2] === amount(n, conv.u))).map(([, l, v], i) => `<p class="res${i ? '' : ' first'}"><span>${l}</span><b>${fmt(v)}</b></p>`).join('')}`;
 }
@@ -229,9 +230,9 @@ const convert = () => `<div class="bar">${BACK}</div><h2>تحويل المقاي
   <div class="seg three" id="units">${CONV_UNITS.map(([v, n]) => `<button data-do="convunit" data-v="${v}" aria-pressed="${v === conv.u}">${n}</button>`).join('')}</div>
   <label class="field"><b>المكوّن</b>${pick('i', CUP_IDS.map(i => [i, cupName(i)]), 'المكوّن')}</label>
   <div class="card" id="conv-out" aria-live="polite">${convOut()}</div><p class="hint">الوزن تقريبي، لأن الطحين المضغوط في الكوب أثقل. الميزان أدق دائماً.</p>
-  <h3>حرارة الفرن</h3><table><thead><tr><th>مئوية</th><th>فهرنهايت</th><th>الغاز</th><th>الفرن</th></tr></thead><tbody>${OVEN.map(([c, f, g, t]) => `<tr><td>${ar(c)}°</td><td>${ar(f)}°</td><td>${fmt(g)}</td><td>${t}</td></tr>`).join('')}</tbody></table><p class="hint">إذا كان الفرن بمروحة، أنقصي ٢٠ درجة مئوية.</p>
+  <h3>حرارة الفرن</h3><table><thead><tr><th>مئوية</th><th>فهرنهايت</th><th>الغاز</th><th>الفرن</th></tr></thead><tbody>${OVEN.map(([c, f, g, t]) => `<tr><td>${fmt(c + '°')}</td><td>${fmt(f + '°')}</td><td>${fmt(g)}</td><td>${t}</td></tr>`).join('')}</tbody></table><p class="hint">إذا كان الفرن بمروحة، أنقصي 20 درجة مئوية.</p>
   <h3>قالبي حجمه مختلف</h3><label class="field"><b>قالب الوصفة</b>${pick('from', pans, 'قالب الوصفة')}</label><label class="field"><b>القالب الذي عندي</b>${pick('to', pans, 'القالب الذي عندي')}</label><div class="card" id="pan-out" aria-live="polite">${panOut()}</div>
-  <h3>مقاسات سريعة</h3><ul class="steps">${['الكوب = ٢٤٠ مل = ١٦ ملعقة كبيرة', 'الملعقة الكبيرة = ٣ ملاعق صغيرة = ١٥ مل', 'الملعقة الصغيرة = ٥ مل', 'البيضة الكبيرة من دون قشر ≈ ٥٠ غ (البياض ٣٣ والصفار ١٧)', 'إصبع الزبدة الأمريكي = [1/2] كوب ≈ ١١٣ غ', 'ظرف الخميرة الفورية (٧ غ) ≈ ٢[1/4] ملعقة صغيرة', 'ظرف البيكنج باودر (١٠ غ) ≈ ملعقتان صغيرتان'].map(x => `<li>${fmt(x)}</li>`).join('')}</ul>
+  <h3>مقاسات سريعة</h3><ul class="steps">${['الكوب = 240 مل = 16 ملعقة كبيرة', 'الملعقة الكبيرة = 3 ملاعق صغيرة = 15 مل', 'الملعقة الصغيرة = 5 مل', 'البيضة الكبيرة من دون قشر ≈ 50 غ (البياض 33 والصفار 17)', 'إصبع الزبدة الأمريكي = [1/2] كوب ≈ 113 غ', 'ظرف الخميرة الفورية (7 غ) ≈ 2[1/4] ملعقة صغيرة', 'ظرف البيكنج باودر (10 غ) ≈ ملعقتان صغيرتان'].map(x => `<li>${fmt(x)}</li>`).join('')}</ul>
   <div class="note"><p><b>كيف نقيس الطحين؟</b> نغرفه بالملعقة إلى الكوب من دون ضغط، ثم نمسح الزائد بالسكين.</p></div>`;
 const reconv = () => { save('mama-conv', conv); $('conv-out').innerHTML = convOut(); $('pan-out').innerHTML = panOut(); };
 
@@ -256,7 +257,7 @@ function options() {
 
 // ---------- إضافة وتعديل ----------
 let draft = null, lastCat = '';
-const KIND = { i: ['المقادير', 'كل مكوّن في سطر\nمثال:\n٢ كوب طحين\n٣ بيضات'], s: ['الطريقة', 'كل خطوة في سطر'], n: ['ملاحظات', 'أي ملاحظة'] };
+const KIND = { i: ['المقادير', 'كل مكوّن في سطر\nمثال:\n2 كوب طحين\n3 بيضات'], s: ['الطريقة', 'كل خطوة في سطر'], n: ['ملاحظات', 'أي ملاحظة'] };
 const toDraft = r => ({ id: r.id, cat: r.cat, title: soft(r.title), sub: soft(r.sub || ''), pages: [...(r.pages || [])], check: [...(r.check || [])], parts: r.parts.map(p => ({ t: p.t, h: soft(p.h || ''), text: p.x.map(soft).join('\n'), raw: p.x, rawH: p.h || '' })) });
 const newDraft = () => ({ isNew: 1, id: 'n-' + uid(), cat: lastCat, title: '', sub: '', pages: [], check: [], parts: ['i', 's'].map(t => ({ t, h: KIND[t][0], text: '', raw: [], rawH: '' })) });
 const keepDraft = () => { if (draft && draft.isNew) save('mama-draft', draft); };

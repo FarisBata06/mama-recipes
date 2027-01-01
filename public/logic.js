@@ -1,6 +1,8 @@
 // حسابات بلا واجهة: توحيد الحروف، المكونات، مضاعفة المقادير، البدائل، المؤقت
 const DIG = '٠١٢٣٤٥٦٧٨٩';
-const ar = n => String(n).replace(/\d/g, d => DIG[d]);
+const ar = String;
+// الأرقام في التطبيق كله 123، حتى لو كُتبت ١٢٣
+const west = s => String(s).replace(/[٠-٩]/g, d => DIG.indexOf(d)).replace(/(\d)٫(?=\d)/g, '$1.');
 const plain = s => s.replace(/[{}~]/g, '');
 // حتى لا يؤثر اختلاف الإملاء على البحث
 const norm = s => plain(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ڤ/g, 'ف').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[٠-٩]/g, d => DIG.indexOf(d)).replace(/\s+/g, ' ').trim();
@@ -60,14 +62,14 @@ function niceNumber(n) {
   return (w ? ar(w) : '') + best[1] || ar(0);
 }
 function scaleLine(line, k) {
+  line = west(line);
   if (k === 1 || /^~~/.test(line)) return line;
   const times = k === .5 ? 'نصف ' : ar(k) + ' × ';
-  return line.replace(/كوبان|كوبين/g, '٢ كوب').replace(/بيضتان|بيضتين/g, '٢ بيضة').split(/(\s*\+\s*)/).map((seg, i) => {
+  return line.replace(/كوبان|كوبين/g, '2 كوب').replace(/بيضتان|بيضتين/g, '2 بيضة').split(/(\s*\+\s*)/).map((seg, i) => {
     if (i % 2 || !seg.trim()) return seg;
-    if (!/^[({\s]*[٠-٩\d\[]/.test(seg)) return times + seg;
-    return seg.replace(/([٠-٩]+)(?:٫([٠-٩]+))?(\[(\d)\/(\d)\])?|\[(\d)\/(\d)\]/g, (m, w, dec, mix, a, b, c, d) => {
-      const num = s => +[...s].map(x => DIG.indexOf(x)).join('');
-      const v = w ? num(w) + (dec ? num(dec) / 10 ** dec.length : 0) + (mix ? a / b : 0) : c / d;
+    if (!/^[({\s]*[\d\[]/.test(seg)) return times + seg;
+    return seg.replace(/(\d+)(?:\.(\d+))?(\[(\d)\/(\d)\])?|\[(\d)\/(\d)\]/g, (m, w, dec, mix, a, b, c, d) => {
+      const v = w ? +w + (dec ? dec / 10 ** dec.length : 0) + (mix ? a / b : 0) : c / d;
       return niceNumber(v * k);
     }).replace(/\(كوب\)/g, `(${times}كوب)`);
   }).join('');
@@ -75,10 +77,10 @@ function scaleLine(line, k) {
 
 // الكسور في صندوق الكتابة: ½ بدل [1/2]
 const FR = { '1/2': '½', '1/4': '¼', '3/4': '¾', '1/3': '⅓', '2/3': '⅔', '1/8': '⅛', '3/8': '⅜', '5/8': '⅝', '7/8': '⅞', '1/6': '⅙' };
-const soft = s => s.replace(/\[(\d\/\d)\]/g, (m, f) => FR[f] || m).replace(/[{}]/g, '');
-const hard = s => s.replace(/[½¼¾⅓⅔⅛⅜⅝⅞⅙]/g, c => `[${Object.keys(FR).find(k => FR[k] === c)}]`)
+const soft = s => west(s).replace(/\[(\d\/\d)\]/g, (m, f) => FR[f] || m).replace(/[{}]/g, '');
+const hard = s => west(s).replace(/[½¼¾⅓⅔⅛⅜⅝⅞⅙]/g, c => `[${Object.keys(FR).find(k => FR[k] === c)}]`)
   .replace(/(?<![\d٠-٩\/\[])([\d٠-٩])\s?\/\s?([\d٠-٩])(?![\d٠-٩\/\]])/g, (_, a, b) => `[${norm(a)}/${norm(b)}]`)
-  .replace(/\[\d\/\d\]|(\d+)\.(\d+)|\d+/g, (m, a, b) => m[0] === '[' ? m : a ? `${ar(a)}٫${ar(b)}` : ar(m));
+  .replace(/\[\d\/\d\]|(\d+)\.(\d+)|\d+/g, (m, a, b) => m[0] === '[' ? m : a ? `${a}.${b}` : ar(m));
 
 // الوقت المكتوب في الخطوة بالدقائق
 function minutesIn(s) {
@@ -113,7 +115,7 @@ function amount(n, u) {
   if (Math.abs(n - near) < .01) return near === 1 ? w[0] : near === 2 ? w[1] : `${ar(near)} ${near < 11 ? w[2] : w[3]}`;
   return niceNumber(n) + ' ' + w[3];
 }
-const grams = n => { const v = n >= 100 ? Math.round(n / 5) * 5 : n >= 10 ? Math.round(n) : Math.max(.5, Math.round(n * 2) / 2); return ar(v).replace('.', '٫'); };
+const grams = n => { const v = n >= 100 ? Math.round(n / 5) * 5 : n >= 10 ? Math.round(n) : Math.max(.5, Math.round(n * 2) / 2); return ar(v); };
 // أقرب قياس يمكن كيله فعلاً بالأكواب والملاعق
 function spoons(ml) {
   if (ml < 13) { const t = Math.max(.125, ml < 1 ? Math.round(ml / 5 * 8) / 8 : Math.round(ml / 5 * 4) / 4); return amount(t, 'tsp'); }
