@@ -20,10 +20,7 @@ const FONTS=[['plex','حديث','"IBM Plex Sans Arabic"','Lalezar'],['cairo','و
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const near=n=>SIZES.reduce((a,b)=>Math.abs(b[0]-n)<Math.abs(a[0]-n)?b:a)[0];
 const prefs={color:load('mama-color','berry'),size:near(load('mama-size',21)),look:load('mama-look',''),paper:load('mama-paper','white'),font:load('mama-font','plex'),bold:load('mama-bold','')};
-// أي لون تختاره يُغمَّق حتى تبقى الكتابة البيضاء فوقه واضحة
-const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
-const readable=h=>{while(1.05/(lum(h)+.05)<4.8)h='#'+[1,3,5].map(i=>Math.floor(parseInt(h.slice(i,i+2),16)*.94).toString(16).padStart(2,'0')).join('');return h};
-const mainColor=()=>/^#[0-9a-f]{6}$/i.test(prefs.color)?readable(prefs.color):(COLORS.find(c=>c[0]===prefs.color)||COLORS[0])[2];
+const mainColor=()=>(COLORS.find(c=>c[0]===prefs.color)||COLORS[0])[2];
 function applyPrefs(){const s=document.documentElement.style,c=mainColor(),f=FONTS.find(f=>f[0]===prefs.font)||FONTS[0];
   s.setProperty('--main',c);s.setProperty('--fs',prefs.size+'px');s.setProperty('--paper',(PAPERS.find(p=>p[0]===prefs.paper)||PAPERS[0])[2]);
   s.setProperty('--font',f[2]);s.setProperty('--head',f[3]);s.setProperty('--wt',prefs.bold?700:400);s.setProperty('--hw',f[3]==='Lalezar'?400:700);
@@ -54,6 +51,7 @@ applyPrefs();
 <a href="#add" data-tab="add" class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>إضافة</a>
 <a href="#swap" data-tab="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>البدائل</a>
 <a href="#favourites" data-tab="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 3 12 3 8.700 3 6 5 4 7.500 4 9.400 4 11 5 12 6.700 13 5 14.600 4 16.500 4 19 4 21 6 21 8.700 21 12 19 15.500 12 20.500z"/></svg>المفضلة</a>
+<a href="#options" data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>الإعدادات</a>
 </div></nav>
 <script src="recipes.js"></script>
 <script src="kitchen.js"></script>

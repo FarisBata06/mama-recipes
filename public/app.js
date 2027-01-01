@@ -12,7 +12,7 @@ soup:'<path d="M22 20q-4-5 0-9t0-8M33 20q-4-5 0-9t0-8M44 20q-4-5 0-9t0-8" stroke
 const pic = c => `<svg class="pic" viewBox="0 0 64 64" aria-hidden="true">${ICONS[c] || ''}</svg>`;
 const ico = (d, c = '') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const HEART = ico('M12 20.5C5 15.5 3 12 3 8.700 3 6 5 4 7.500 4 9.400 4 11 5 12 6.700 13 5 14.600 4 16.500 4 19 4 21 6 21 8.700 21 12 19 15.500 12 20.500z', 'h');
-const CART = ico('M3 4h3l2.500 11h9.500l2.500-8H7M9.500 19.500v.1M17 19.500v.1'), GEAR = ico('M4 7h9M19 7h1M4 17h1M11 17h9M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'),
+const CART = ico('M3 4h3l2.500 11h9.500l2.500-8H7M9.500 19.500v.1M17 19.500v.1'),
   POT = ico('M4 10h16v7q0 3-3 3H7q-3 0-3-3zM2 10h20M9 6V3M15 6V3'), CAM = ico('M3 8h4l2-3h6l2 3h4v11H3zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z'), X = ico('M6 6l12 12M18 6L6 18'), CLOCK = ico('M12 21a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 8v5l3 2M9 1.500h6');
 const BACK = `<button class="back" data-do="back">${ico('M9 5l7 7-7 7')}رجوع</button>`;
 const empty = (p, text) => `<div class="empty">${p}<p>${text}</p></div>`;
@@ -131,7 +131,7 @@ function home() {
   }
   const last = recent.map(byId).filter(Boolean).slice(0, 3);
   $('out').innerHTML = `<div class="tiles">${CATEGORIES.map(c => `<a class="c-${c.id}" href="#c-${c.id}">${pic(c.id)}<b>${c.name}</b><span>${count(BOOK.filter(r => r.cat === c.id).length)}</span></a>`).join('')}</div>
-  <div class="row"><a class="btn" href="#shop">${CART}قائمة التسوّق</a><a class="btn" href="#options">${GEAR}الإعدادات</a></div>${last.length ? `<h3>آخر ما فتحتِ</h3>${list(last, 1)}` : ''}`;
+  <div class="row"><a class="btn" href="#shop">${CART}قائمة التسوّق</a></div>${last.length ? `<h3>آخر ما فتحتِ</h3>${list(last, 1)}` : ''}`;
 }
 function category(c) {
   const a = BOOK.filter(r => r.cat === c.id);
@@ -182,27 +182,19 @@ function pantry() {
 }
 
 // البدائل
-let ask = { q: '', ai: null };
+let ask = { q: '' };
 function subCard() {
   if (!ask.q) return '';
   const a = answerSub(ask.q); let out = '';
   if (a && a.entry) {
     const [amount, opts, note] = a.entry, from = ingName(a.from), line = o => `<li><b>${o[1]}</b><br>${fmt(o[2])}</li>`;
     out = `<div class="card"><h3>بدل ${amount}</h3>${a.match ? `<p><b>نعم، يمكنك استخدام ${ingName(a.to)} بدل ${from}.</b></p><p>${fmt(a.match[2])}</p>${opts.length > 1 ? '<p><b>وهناك بدائل أخرى:</b></p>' : ''}` : a.to ? `<p>ليس عندنا أن ${ingName(a.to)} يصلح بدل ${from}. هذه هي البدائل المعروفة:</p>` : ''}<ul class="steps">${opts.filter(o => o !== a.match).map(line).join('')}</ul>${note ? `<p><b>انتبهي:</b> ${note}</p>` : ''}</div>`;
-  } else if (!hasAI) out = `<div class="card"><p>${a ? `لا نعرف بديلاً جيداً لمكوّن «${ingName(a.from)}».` : 'لم نجد هذا المكوّن. اكتبي اسمه فقط، مثل: زبدة.'}</p></div>`;
-  if (ask.ai) out += `<div class="card" id="ai"><h3>المساعد الذكي</h3><p>${esc(ask.ai).replace(/\n+/g, '<br>')}</p></div>`;
-  else if (hasAI) out += `<button class="btn" data-do="askai">اسألي المساعد الذكي</button>`;
+  } else out = `<div class="card"><p>${a ? `لا نعرف بديلاً جيداً لمكوّن «${ingName(a.from)}».` : 'لم نجد هذا المكوّن. اكتبي اسمه فقط، مثل: زبدة.'}</p></div>`;
   return out;
 }
 const swap = () => `<h2>بدائل المكونات</h2><p class="hint">اكتبي المكوّن الناقص، أو اسألي: هل أستطيع استبدال الزبدة بالزيت؟</p>
   <form class="ask" data-form="swap"><input type="text" name="t" value="${esc(ask.q)}" placeholder="مثال: بديل البيض" aria-label="سؤالك عن البديل" autocomplete="off" enterkeyhint="search"><button class="btn main">اسألي</button></form>
   ${subCard()}<h3>الأكثر سؤالاً</h3><div class="chips">${['egg', 'butter', 'milk', 'oil', 'sugar', 'flour', 'bakingpowder', 'vanilla', 'cocoa', 'creamcheese', 'condensed', 'qishta', 'whipcream', 'yogurt', 'honey', 'yeast', 'powdersugar', 'lemon'].map(i => `<button data-do="swapto" data-v="${i}">${ingName(i)}</button>`).join('')}</div>`;
-async function askAI() {
-  const q = ask.q; ask.ai = 'لحظة، أفكّر…'; route(true);
-  let text = 'لم أستطع الإجابة الآن. جرّبي بعد قليل.';
-  try { const r = await fetch('api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q }) }); const d = await r.json(); if (d.answer) text = d.answer; } catch {}
-  if (ask.q === q) { ask.ai = text; if (/^#swap/.test(location.hash)) route(true); }
-}
 
 // التسوّق
 const shopping = () => `<div class="bar">${BACK}</div><h2>قائمة التسوّق</h2><form class="ask" data-form="shop"><input type="text" name="t" placeholder="مثال: حليب" aria-label="أضيفي شيئاً للقائمة" autocomplete="off" enterkeyhint="done"><button class="btn main">أضيفي</button></form>
@@ -212,11 +204,11 @@ function toShop(items) { const add = items.filter(t => !shop.some(s => s.t === t
 // الإعدادات
 const opt = (k, v, name, pre = '') => `<button data-do="pref" data-k="${k}" data-v="${v}" aria-pressed="${String(prefs[k]) === String(v)}">${pre}${name}</button>`;
 function options() {
-  const gone = Object.values(over).filter(r => r.del), own = prefs.color[0] === '#';
-  return `<div class="bar">${BACK}</div><h2>الإعدادات</h2><h3>حجم الخط</h3><div class="opts">${SIZES.map(([v, n]) => opt('size', v, `<span style="font-size:${v}px">${n}</span>`)).join('')}</div>
+  const gone = Object.values(over).filter(r => r.del);
+  return `<h2>الإعدادات</h2><h3>حجم الخط</h3><div class="opts">${SIZES.map(([v, n]) => opt('size', v, `<span style="font-size:${v}px">${n}</span>`)).join('')}</div>
   <h3>شكل الخط</h3><div class="opts">${FONTS.map(([v, n, f]) => opt('font', v, `<span style='font-family:${f}'>${n}</span>`)).join('')}</div>
   <h3>سماكة الخط</h3><div class="opts">${opt('bold', '', 'عادية')}${opt('bold', '1', '<b>عريضة</b>')}</div>
-  <h3>لون التطبيق</h3><div class="opts">${COLORS.map(([v, n, c]) => opt('color', v, n, `<i style="background:${c}"></i>`)).join('')}<label class="${own ? 'on' : ''}"><input type="color" id="own" value="${own ? prefs.color : mainColor()}">لون من اختيارك</label></div>
+  <h3>لون التطبيق</h3><div class="opts">${COLORS.map(([v, n, c]) => opt('color', v, n, `<i style="background:${c}"></i>`)).join('')}</div>
   <h3>لون الورق</h3><div class="opts">${PAPERS.map(([v, n, c]) => opt('paper', v, n, `<i style="background:${c}"></i>`)).join('')}</div><p class="hint">يظهر لون الورق في الوضع الفاتح.</p>
   <h3>الإضاءة</h3><div class="opts">${LOOKS.map(([v, n]) => opt('look', v, n)).join('')}</div>
   <h3>حفظ الوصفات</h3><p id="cloud">${cloudText()}</p>
@@ -297,12 +289,12 @@ function route(stay) {
   if (c) lastCat = c.id;
   if (k && now !== h) step = 0;
   if (!!k !== document.body.classList.contains('cooking')) { document.body.classList.toggle('cooking', !!k); awake(!!k); }
-  if (/^#swap-/.test(h)) { const id = h.slice(6); if (SUBS[id] && ask.id !== id) ask = { id, q: 'بديل ' + ingName(id), ai: null }; }
+  if (/^#swap-/.test(h)) { const id = h.slice(6); if (SUBS[id] && ask.id !== id) ask = { id, q: 'بديل ' + ingName(id) }; }
   if (h === '#add' && !draft) draft = load('mama-draft', null) || newDraft();
   if (h === '#add' && draft.isNew && !draft.cat) draft.cat = lastCat;
   const editing = draft && (h === '#add' || h === '#r-' + draft.id);
   const view = editing ? editor() : k ? cook(k) : r ? recipe(r) : c ? category(c) : h === '#favourites' ? favourites() : h === '#pantry' ? pantry() : /^#swap/.test(h) ? swap() : h === '#shop' ? shopping() : h === '#options' ? options() : null;
-  const tab = h === '#favourites' ? 'fav' : h === '#pantry' ? 'pantry' : h === '#add' ? 'add' : /^#swap/.test(h) ? 'swap' : 'home';
+  const tab = h === '#favourites' ? 'fav' : h === '#pantry' ? 'pantry' : h === '#add' ? 'add' : /^#swap/.test(h) ? 'swap' : h === '#options' ? 'set' : 'home';
   $('home').hidden = view !== null; $('view').hidden = view === null;
   if (view === null) home(); else $('view').innerHTML = view;
   if (editing) document.querySelectorAll('textarea').forEach(grow);
@@ -326,8 +318,7 @@ const DO = {
   timer(v) { try { sound = sound || new AudioContext(); sound.resume(); } catch {} timer = { end: Date.now() + v * 60000, label: plain(byId(location.hash.slice(3)).title) }; rang = false; save('mama-timer', timer); $('timer').innerHTML = ''; tick(); },
   have(v) { setHave([...have, v]); }, unhave(v) { setHave(have.filter(x => x !== v)); }, clearhave() { const old = have; setHave([]); toast('مُسحت المكونات', 'تراجع', () => setHave(old)); },
   buy(v) { toShop(v.split('|').map(ingName)); },
-  swapto(v) { ask = { id: v, q: 'بديل ' + ingName(v), ai: null }; if (location.hash === '#swap-' + v) route(true); else location.hash = 'swap-' + v; scrollTo(0, 0); },
-  askai() { askAI(); },
+  swapto(v) { ask = { id: v, q: 'بديل ' + ingName(v) }; if (location.hash === '#swap-' + v) route(true); else location.hash = 'swap-' + v; scrollTo(0, 0); },
   bought() { shop = shop.filter(s => !s.ok); save('mama-shop', shop); route(true); }, clearshop() { const old = shop; shop = []; save('mama-shop', shop); route(true); toast('مُسحت القائمة', 'تراجع', () => { shop = old; save('mama-shop', shop); route(true); }); },
   pref(v, t) { const k = t.dataset.k; prefs[k] = k === 'size' ? +v : v; save('mama-' + k, prefs[k]); applyPrefs(); route(true); },
   restore(v) { store({ ...over[v], del: undefined }); route(true); toast('رجعت الوصفة'); },
@@ -352,17 +343,15 @@ document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.dataset.form, el = e.target.elements.t, v = el.value.trim(); if (!v) return;
   if (f === 'have') { const add = parseHave(v).filter(i => !have.includes(i) && !ALWAYS.has(i)); setHave([...have, ...add]); document.querySelector('[data-form=have] input').focus({ preventScroll: true }); }
   else if (f === 'shop') { shop.push(...v.split(/[،,\n]/).map(s => s.trim()).filter(Boolean).map(t => ({ t: hard(t) }))); save('mama-shop', shop); route(true); document.querySelector('[data-form=shop] input').focus({ preventScroll: true }); }
-  else { ask = { id: location.hash.slice(6), q: v, ai: null }; el.blur(); const a = answerSub(v); if (hasAI && !(a && a.entry)) askAI(); else route(true); }
+  else { ask = { id: location.hash.slice(6), q: v }; el.blur(); route(true); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f && draft) { const o = t.dataset.i === undefined ? draft : draft.parts[t.dataset.i]; o[t.dataset.f] = t.value; if (t.tagName === 'TEXTAREA') grow(t); keepDraft(); }
-  else if (t.id === 'own') { prefs.color = t.value; save('mama-color', t.value); applyPrefs(); }
 });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'file') { addPhotos([...t.files]); t.value = ''; }
-  else if (t.id === 'own') route(true);
   else if (t.dataset.tick) { const s = ticks[location.hash.slice(3)]; s[t.checked ? 'add' : 'delete'](+t.dataset.tick); }
   else if (t.dataset.shop) { shop[t.dataset.shop].ok = t.checked; save('mama-shop', shop); }
 });
