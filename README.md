@@ -13,8 +13,8 @@ Redeploy after changing any of these.
 
 - `public/recipes.js`: the recipes typed from the notebook. Once a recipe is edited in the app, the app's version is the one shown.
 - `public/pages/`: photos of the notebook pages.
-- `public/kitchen.js`: ingredient names and the substitution guide.
-- `public/logic.js`: search, scaling, timers and ingredient matching.
+- `public/kitchen.js`: ingredient names, the substitution guide and cup weights.
+- `public/logic.js`: search, scaling, timers, ingredient matching and cup/spoon/gram conversion (weights are in `kitchen.js`).
 - `public/app.js`, `public/style.css`, `public/index.html`: the app.
 - `api/`: saving recipes and photos.
 - `middleware.js`: the password lock.

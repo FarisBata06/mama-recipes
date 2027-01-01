@@ -1,5 +1,5 @@
 // يعمل التطبيق بدون إنترنت: الشبكة أولاً ثم النسخة المحفوظة. صور الوصفات المضافة من الهاتف أولاً.
-const C='mama-v3',PHOTOS='mama-photos';
+const C='mama-v4',PHOTOS='mama-photos';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','style.css','prefs.js','recipes.js','kitchen.js','logic.js','app.js','icon.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&n!==PHOTOS).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 const keep=(name,req,r)=>{const k=r.clone();return caches.open(name).then(c=>c.put(req,k)).catch(()=>{})};

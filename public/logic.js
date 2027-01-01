@@ -102,3 +102,53 @@ function answerSub(q) {
   const s = SUBS[from.id];
   return { from: from.id, to: to && to.id, entry: s || null, match: s && to ? s[1].find(o => o[0] === to.id) || null : null };
 }
+
+// ---------- تحويل الأكواب والملاعق والغرامات ----------
+const ML = { cup: 240, tbsp: 15, tsp: 5, ml: 1, l: 1000 }, GR = { g: 1, kg: 1000, oz: 28.35 };
+const toMl = (n, u, id) => ML[u] ? n * ML[u] : CUP_G[id] ? n * GR[u] / CUP_G[id] * 240 : null;
+const toG = (n, u, id) => GR[u] ? n * GR[u] : CUP_G[id] ? n * ML[u] / 240 * CUP_G[id] : null;
+const WORDS = { cup: ['كوب', 'كوبان', 'أكواب', 'كوب'], tbsp: ['ملعقة كبيرة', 'ملعقتان كبيرتان', 'ملاعق كبيرة', 'ملعقة كبيرة'], tsp: ['ملعقة صغيرة', 'ملعقتان صغيرتان', 'ملاعق صغيرة', 'ملعقة صغيرة'] };
+function amount(n, u) {
+  const w = WORDS[u], near = Math.round(n);
+  if (Math.abs(n - near) < .01) return near === 1 ? w[0] : near === 2 ? w[1] : `${ar(near)} ${near < 11 ? w[2] : w[3]}`;
+  return niceNumber(n) + ' ' + w[3];
+}
+const grams = n => { const v = n >= 100 ? Math.round(n / 5) * 5 : n >= 10 ? Math.round(n) : Math.max(.5, Math.round(n * 2) / 2); return ar(v).replace('.', '٫'); };
+// أقرب قياس يمكن كيله فعلاً بالأكواب والملاعق
+function spoons(ml) {
+  if (ml < 13) { const t = Math.max(.125, ml < 1 ? Math.round(ml / 5 * 8) / 8 : Math.round(ml / 5 * 4) / 4); return amount(t, 'tsp'); }
+  if (ml < 56) return amount(Math.round(ml / 15 * 2) / 2, 'tbsp');
+  const c = ml / 240, whole = Math.floor(c + .02), cuts = [0, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1];
+  const best = cuts.reduce((a, b) => Math.abs(whole + b - c) < Math.abs(whole + a - c) ? b : a);
+  if (Math.abs(whole + best - c) * 240 <= Math.max(4, ml * .045)) return amount(whole + best, 'cup');
+  const low = cuts.filter(x => whole + x <= c).pop(), rest = Math.round((c - whole - low) * 16 * 2) / 2;
+  return rest ? `${amount(whole + low, 'cup')} + ${amount(rest, 'tbsp')}` : amount(whole + low, 'cup');
+}
+function parseNum(text) {
+  const t = norm(hard(String(text).replace(/(\d|[٠-٩])[,،](?=\d|[٠-٩])/g, '$1.'))).replace(/٫/g, '.').replace(/\s/g, ''), m = t.match(/^(\d+(?:\.\d+)?)?(?:\[(\d)\/(\d)\])?$/);
+  const n = m && t && (m[3] !== '0') ? +(m[1] || 0) + (m[2] ? m[2] / m[3] : 0) : 0;
+  return n > 0 && n <= 100000 ? n : 0;
+}
+const PART = { 'نصف': .5, 'ربع': .25, 'ثلث': 1 / 3, 'ثلثين': 2 / 3, 'ثلثا': 2 / 3 };
+const QTY = new RegExp('(?<![ء-ي\\d.٫\\]])و?(?:(\\d+(?:[.٫]\\d+)?)?\\s*(?:\\[(\\d)/(\\d)\\])?|(نصف|ربع|ثلثين|ثلثا|ثلث))\\s*(?:'
+  + '(كوبان|كوبين|كوب|اكواب)|((?:ملعقتان|ملعقتين|ملعقه|ملاعق|م)\\.?\\s*(?:كبيرتان|كبيرتين|كبيره|طعام|ك))|((?:ملعقتان|ملعقتين|ملعقه|ملاعق|م)\\.?\\s*(?:صغيرتان|صغيرتين|صغيره|شاي|ص))|(غرام|جرام|غم|غ|جم)|(كيلو(?:غرام)?|كغم?)|(مل)|(لتر|ليتر))(?![ء-ي])(?:\\s+و\\s?(نصف|ربع|ثلث))?', 'g');
+const KINDS = ['cup', 'tbsp', 'tsp', 'g', 'kg', 'ml', 'l'];
+// ما يعادل سطر المقادير: to = "g" غرام، "cup" أكواب وملاعق. لا نخمّن: إن لم يكن السطر واضحاً لا نكتب شيئاً.
+function convertLine(line, k, to) {
+  if (!to || /^~~/.test(line)) return '';
+  const out = [], segs = line.split('+'), name = id => segs.length > 1 && id ? ' ' + ingName(id) : '';
+  for (const seg of segs) {
+    const t = norm(seg).replace(/\[(\d)\/(\d)\]\s*و\s*(\d+)(?=\s)/g, '$3[$1/$2]'); if (/(?<![ء-ي])الا(?![ء-ي])/.test(t)) continue;
+    const all = [...t.matchAll(QTY)]; if (all.length !== 1) continue;
+    const m = all[0], u = KINDS[m.slice(5, 12).findIndex(Boolean)], weighed = !['cup', 'tbsp', 'tsp'].includes(u);
+    if (weighed === (to === 'g') || /\d\s*[-ـ]\s*$/.test(t.slice(0, m.index))) continue;
+    const found = findIngredients(seg).found[0], id = found && found.id;
+    let n = m[4] ? PART[m[4]] : m[1] || m[2] ? +(m[1] || '0').replace('٫', '.') + (m[2] ? m[2] / m[3] : 0) : /تان|تين|كوبان|كوبين/.test(m[0]) ? 2 : 1;
+    n = (n + (m[12] ? PART[m[12]] : 0)) * k;
+    if (to === 'g') { if (LIQUID.has(id)) out.push(grams(toMl(n, u)) + ' مل' + name(id)); else if (CUP_G[id]) out.push(grams(toG(n, u, id)) + ' غ' + name(id)); }
+    else { const ml = toMl(n, u, id); if (ml) out.push(spoons(ml) + name(id)); }
+  }
+  return out.join(' + ');
+}
+// «م.» وحدها لا تبيّن إن كانت الملعقة كبيرة أو صغيرة
+const vagueSpoon = line => !/^~~/.test(line) && /(?<![ء-ي])م\.?(?!\s*\.?\s*(ك|ص|طعام|شاي|كبيره|صغيره)(?![ء-ي]))(?![ء-ي])/.test(norm(line));

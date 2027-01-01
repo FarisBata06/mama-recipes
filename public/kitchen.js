@@ -192,3 +192,20 @@ const SUBS = {
   tahini: ['الطحينة', [['sesame', 'سمسم وزيت', 'نطحن السمسم المحمص مع قليل من الزيت حتى ينعم.']], ''],
   salt: ['الملح في الكيك', [['', 'من دون ملح', 'اتركيه. الكمية قليلة ولا تؤثر في القوام.']], ''],
 };
+
+// وزن الكوب الواحد (٢٤٠ مل) بالغرام. الطحين ١٢٥ غ كما في الدفتر: «٢٥٠ غ طحين (٢ كوب)»، والشوكولاتة ١٥٠ غ كما في الصوص.
+const CUP_G = {
+  flour: 125, sugar: 200, powdersugar: 120, brownsugar: 215, cocoa: 85, starch: 125, semolina: 165, butter: 227, ghee: 210, oil: 218, oliveoil: 216,
+  milk: 244, water: 240, whipcream: 238, yogurt: 245, labneh: 240, qishta: 240, creamcheese: 230, condensed: 306, coconutmilk: 230, milkpowder: 125, cheese: 113,
+  honey: 340, datesyrup: 330, jam: 320, tahini: 245, chocolate: 150, coconut: 85, walnut: 115, hazelnut: 135, almond: 140, pistachio: 125, sesame: 145,
+  raisins: 150, dates: 150, oats: 90, biscuit: 100, zucchini: 150, carrot: 110, banana: 225, strawberry: 150, rice: 190, bulgur: 180, lentils: 190,
+  bakingpowder: 220, soda: 220, yeast: 150, salt: 290, cinnamon: 125, cardamom: 96, nutmeg: 112, ginger: 86,
+  lemon: 244, orange: 248, vinegar: 239, rosewater: 240, orangeblossom: 240, stock: 240,
+};
+const LIQUID = new Set(['milk', 'water', 'oil', 'oliveoil', 'whipcream', 'coconutmilk', 'lemon', 'orange', 'vinegar', 'rosewater', 'orangeblossom', 'stock']);
+// الاسم في شاشة التحويل عندما يلزم توضيح
+const CUP_NAME = { chocolate: 'شوكولاتة (حبيبات)', coconut: 'جوز هند مبشور', walnut: 'جوز مكسّر', cheese: 'جبن مبشور', lemon: 'عصير ليمون', orange: 'عصير برتقال', zucchini: 'كوسا مبشورة', carrot: 'جزر مبشور', banana: 'موز مهروس', biscuit: 'بسكويت مطحون', yeast: 'خميرة فورية', strawberry: 'فراولة مقطعة', dates: 'تمر مقطّع', rice: 'رز (غير مطبوخ)' };
+// حرارة الفرن: مئوية، فهرنهايت، رقم الغاز، الوصف
+const OVEN = [[120, 250, '[1/2]', 'هادئ جداً'], [150, 300, '٢', 'هادئ'], [160, 325, '٣', 'هادئ'], [180, 350, '٤', 'متوسط'], [190, 375, '٥', 'متوسط'], [200, 400, '٦', 'حار'], [220, 425, '٧', 'حار'], [230, 450, '٨', 'حار جداً']];
+// القوالب: الاسم، مساحة القاعدة بالسنتيمتر المربع
+const PANS = [...[15, 18, 20, 22, 24, 26, 28, 30].map(d => ['دائري ' + d, Math.PI * d * d / 4]), ...[20, 23, 25].map(d => ['مربع ' + d, d * d]), ...[[20, 30], [23, 33], [25, 35], [30, 40]].map(([a, b]) => [`مستطيل ${a} × ${b}`, a * b])];

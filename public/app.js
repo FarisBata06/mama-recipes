@@ -14,6 +14,7 @@ const ico = (d, c = '') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="t
 const HEART = ico('M12 20.5C5 15.5 3 12 3 8.700 3 6 5 4 7.500 4 9.400 4 11 5 12 6.700 13 5 14.600 4 16.500 4 19 4 21 6 21 8.700 21 12 19 15.500 12 20.500z', 'h');
 const CART = ico('M3 4h3l2.500 11h9.500l2.500-8H7M9.500 19.500v.1M17 19.500v.1'),
   POT = ico('M4 10h16v7q0 3-3 3H7q-3 0-3-3zM2 10h20M9 6V3M15 6V3'), CAM = ico('M3 8h4l2-3h6l2 3h4v11H3zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z'), X = ico('M6 6l12 12M18 6L6 18'), CLOCK = ico('M12 21a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 8v5l3 2M9 1.500h6');
+const SCALE = ico('M12 4v16M7 20h10M4 7h16M6.500 7l-3.500 7h7zM17.500 7l-3.500 7h7z');
 const BACK = `<button class="back" data-do="back">${ico('M9 5l7 7-7 7')}رجوع</button>`;
 const empty = (p, text) => `<div class="empty">${p}<p>${text}</p></div>`;
 const count = n => n === 0 ? 'قريباً' : n === 1 ? 'وصفة واحدة' : n === 2 ? 'وصفتان' : ar(n) + (n < 11 ? ' وصفات' : ' وصفة');
@@ -119,6 +120,7 @@ let lock; const awake = async on => { try { if (on) lock = await navigator.wakeL
 
 // ---------- الشاشات ----------
 let fav = load('mama-fav', []), recent = load('mama-recent', []), shop = load('mama-shop', []), have = load('mama-have', []);
+let unit = load('mama-unit', '');
 const scale = {}, ticks = {};
 const hit = (w, s) => { const a = w.replace(/^ال(?=..)/, ''); return s.includes(a) || s.includes(same(a)); };
 const list = (a, showCat) => `<ul class="list">${a.map(r => { const sub = r.sub ? fmt(r.sub) : showCat ? catName(r.cat) : ''; return `<li><a href="#r-${r.id}"><b>${fmt(r.title)}</b>${sub ? `<span>${sub}</span>` : ''}</a><button class="heart" data-do="fav" data-v="${r.id}" aria-pressed="${fav.includes(r.id)}" aria-label="المفضلة: ${esc(plain(r.title))}">${HEART}</button></li>`; }).join('')}</ul>`;
@@ -131,7 +133,7 @@ function home() {
   }
   const last = recent.map(byId).filter(Boolean).slice(0, 3);
   $('out').innerHTML = `<div class="tiles">${CATEGORIES.map(c => `<a class="c-${c.id}" href="#c-${c.id}">${pic(c.id)}<b>${c.name}</b><span>${count(BOOK.filter(r => r.cat === c.id).length)}</span></a>`).join('')}</div>
-  <div class="row"><a class="btn" href="#shop">${CART}قائمة التسوّق</a></div>${last.length ? `<h3>آخر ما فتحتِ</h3>${list(last, 1)}` : ''}`;
+  <div class="row"><a class="btn" href="#shop">${CART}قائمة التسوّق</a><a class="btn" href="#convert">${SCALE}تحويل المقاييس</a></div>${last.length ? `<h3>آخر ما فتحتِ</h3>${list(last, 1)}` : ''}`;
 }
 function category(c) {
   const a = BOOK.filter(r => r.cat === c.id);
@@ -145,11 +147,19 @@ function recipe(r) {
   const hasI = r.parts.some(p => p.t === 'i'), hasS = r.parts.some(p => p.t === 's');
   return `<article>${bar(r, false)}<h2>${fmt(r.title)}</h2>${r.sub ? `<p class="sub">${fmt(r.sub)}</p>` : ''}
   <div class="row">${hasS ? `<a class="btn main" href="#k-${r.id}">${POT}ابدئي الطبخ</a>` : ''}<button class="btn" data-do="fav" data-v="${r.id}" aria-pressed="${fav.includes(r.id)}">${HEART}<span>${fav.includes(r.id) ? 'في المفضلة' : 'أضيفي للمفضلة'}</span></button></div>
-  ${hasI ? `<b>الكمية</b><div class="seg">${[[.5, 'نصف'], [1, 'عادية'], [2, 'ضعف'], [3, '٣ أضعاف']].map(([v, l]) => `<button data-do="scale" data-v="${v}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>${k === 1 ? '' : '<p class="hint">تغيّرت أرقام المقادير فقط. الطريقة والوقت مكتوبان للكمية العادية.</p>'}` : ''}
-  ${r.parts.map(p => (p.h ? `<h3>${fmt(p.h)}</h3>` : '') + (p.t === 'i' ? `<ul class="ing">${p.x.map(x => `<li><label><input type="checkbox" data-tick="${n}" ${t.has(n++) ? 'checked' : ''}><span>${fmt(scaleLine(x, k))}</span></label></li>`).join('')}</ul>` : p.t === 's' ? `<ul class="steps">${p.x.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>` : `<div class="note">${p.x.map(x => `<p>${fmt(x)}</p>`).join('')}</div>`)).join('')}
+  ${hasI ? `<b>الكمية</b><div class="seg">${[[.5, 'نصف'], [1, 'عادية'], [2, 'ضعف'], [3, '٣ أضعاف']].map(([v, l]) => `<button data-do="scale" data-v="${v}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>${k === 1 ? '' : '<p class="hint">تغيّرت أرقام المقادير فقط. الطريقة والوقت مكتوبان للكمية العادية.</p>'}${unitBar(r, k)}` : ''}
+  ${r.parts.map(p => (p.h ? `<h3>${fmt(p.h)}</h3>` : '') + (p.t === 'i' ? `<ul class="ing">${p.x.map(x => `<li><label><input type="checkbox" data-tick="${n}" ${t.has(n++) ? 'checked' : ''}><span>${line(x, k)}</span></label></li>`).join('')}</ul>` : p.t === 's' ? `<ul class="steps">${p.x.map(x => `<li>${fmt(x)}</li>`).join('')}</ul>` : `<div class="note">${p.x.map(x => `<p>${fmt(x)}</p>`).join('')}</div>`)).join('')}
   ${hasI ? `<div class="row"><button class="btn" data-do="toshop">${CART}أضيفي المقادير لقائمة التسوّق</button></div>` : ''}
   ${(r.check || []).length ? `<div class="check"><h3>للتأكد من الدفتر</h3><ul>${r.check.map(x => `<li>${fmt(x)}</li>`).join('')}</ul></div>` : ''}
   ${(r.pages || []).length ? `<details ${hasI || hasS ? '' : 'open'}><summary>صورة الصفحة الأصلية</summary>${r.pages.map(p => `<img class="photo" loading="lazy" src="${photoURL(p)}" alt="صورة ${esc(plain(r.title))}">`).join('')}</details>` : ''}</article>`;
+}
+
+// المقدار كما في الدفتر، وتحته ما يعادله. كلام الدفتر لا يتغير أبداً.
+const line = (x, k) => { const c = convertLine(x, k, unit); return fmt(scaleLine(x, k)) + (c ? ` <small class="eq">≈ ${fmt(c)}</small>` : ''); };
+function unitBar(r, k) {
+  const all = r.parts.filter(p => p.t === 'i').flatMap(p => p.x), can = ['g', 'cup'].filter(u => all.some(x => convertLine(x, k, u)));
+  if (!can.length) return '';
+  return `<b>القياس</b><div class="seg three">${[['', 'كما هي'], ['g', 'بالغرام'], ['cup', 'بالأكواب']].map(([v, l]) => `<button data-do="unit" data-v="${v}" aria-pressed="${v === unit}">${l}</button>`).join('')}</div>${!unit ? '' : !can.includes(unit) ? `<p class="hint">مقادير هذه الوصفة مكتوبة ${unit === 'g' ? 'بالغرام' : 'بالأكواب والملاعق'} من قبل.</p>` : `<p class="hint">الأرقام بعد علامة ≈ تقريبية.${unit === 'g' && all.some(vagueSpoon) ? ' كلمة «م.» وحدها لا نحوّلها، لأنها قد تكون ملعقة كبيرة أو صغيرة.' : ''}</p>`}`;
 }
 
 // وضع الطبخ: خطوة واحدة كبيرة في كل شاشة
@@ -160,7 +170,7 @@ function cook(r) {
   if (!s) return `<div class="bar">${BACK}</div>` + empty('', 'لم تُكتب طريقة لهذه الوصفة بعد.');
   return `<div class="cook"><div><div class="bar"><button class="back" data-do="back">${X}خروج</button><b>خطوة ${ar(step + 1)} من ${ar(steps.length)}</b></div><div class="prog"><i style="width:${(step + 1) / steps.length * 100}%"></i></div></div>
   <div class="step"><p class="sub">${fmt(r.title)}${s.h && s.h !== 'الطريقة' ? ' · ' + fmt(s.h) : ''}</p><p class="big">${fmt(s.x)}</p>${m ? `<button class="btn" data-do="timer" data-v="${m}">${CLOCK}ابدئي المؤقت: ${m >= 60 && m % 60 === 0 ? (m === 60 ? 'ساعة' : m === 120 ? 'ساعتان' : ar(m / 60) + ' ساعات') : m === 90 ? 'ساعة ونصف' : m === 2 ? 'دقيقتان' : ar(m) + (m < 11 ? ' دقائق' : ' دقيقة')}</button>` : ''}
-  <details><summary>المقادير</summary>${r.parts.filter(p => p.t === 'i').map(p => `${p.h ? `<b>${fmt(p.h)}</b>` : ''}<ul class="steps">${p.x.map(x => `<li>${fmt(scaleLine(x, k))}</li>`).join('')}</ul>`).join('')}</details></div>
+  <details><summary>المقادير</summary>${r.parts.filter(p => p.t === 'i').map(p => `${p.h ? `<b>${fmt(p.h)}</b>` : ''}<ul class="steps">${p.x.map(x => `<li>${line(x, k)}</li>`).join('')}</ul>`).join('')}</details></div>
   <div class="two"><button class="btn" data-do="prev" ${step ? '' : 'disabled'}>السابق</button><button class="btn main" data-do="${last ? 'finish' : 'next'}">${last ? 'انتهينا، بالعافية!' : 'التالي'}</button></div></div>`;
 }
 
@@ -195,6 +205,35 @@ function subCard() {
 const swap = () => `<h2>بدائل المكونات</h2><p class="hint">اكتبي المكوّن الناقص، أو اسألي: هل أستطيع استبدال الزبدة بالزيت؟</p>
   <form class="ask" data-form="swap"><input type="text" name="t" value="${esc(ask.q)}" placeholder="مثال: بديل البيض" aria-label="سؤالك عن البديل" autocomplete="off" enterkeyhint="search"><button class="btn main">اسألي</button></form>
   ${subCard()}<h3>الأكثر سؤالاً</h3><div class="chips">${['egg', 'butter', 'milk', 'oil', 'sugar', 'flour', 'bakingpowder', 'vanilla', 'cocoa', 'creamcheese', 'condensed', 'qishta', 'whipcream', 'yogurt', 'honey', 'yeast', 'powdersugar', 'lemon'].map(i => `<button data-do="swapto" data-v="${i}">${ingName(i)}</button>`).join('')}</div>`;
+
+// تحويل المقاييس: المقادير، الفرن، القالب
+let conv = { n: '١', u: 'cup', i: 'flour', from: 4, to: 5, ...load('mama-conv', {}) };
+const CONV_UNITS = [['cup', 'كوب'], ['tbsp', 'ملعقة كبيرة'], ['tsp', 'ملعقة صغيرة'], ['g', 'غرام'], ['ml', 'مل'], ['oz', 'أونصة']];
+const cupName = id => CUP_NAME[id] || ingName(id), CUP_IDS = Object.keys(CUP_G).sort((a, b) => cupName(a).localeCompare(cupName(b), 'ar'));
+function convOut() {
+  const n = parseNum(conv.n), ml = toMl(n, conv.u, conv.i), g = toG(n, conv.u, conv.i);
+  if (!n) return '<p>اكتبي رقماً، مثل: ٢ أو ½ أو ٢٥٠</p>';
+  const dec = v => ar(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).replace('.', '٫');
+  const rows = [['g', 'بالميزان', grams(g) + ' غرام'], ['cup', 'بالأكواب والملاعق', spoons(ml)], ['ml', 'بالمليلتر', grams(ml) + ' مل'], ['oz', 'بالأونصة', dec(g / 28.35) + ' أونصة']];
+  return `<p>${niceNumber(n) && n < 20 ? fmt(niceNumber(n)) : dec(n)} ${CONV_UNITS.find(u => u[0] === conv.u)[1]} ${cupName(conv.i)} ≈</p>${rows.filter(r => r[0] !== conv.u && !(WORDS[conv.u] && r[2] === amount(n, conv.u))).map(([, l, v], i) => `<p class="res${i ? '' : ' first'}"><span>${l}</span><b>${fmt(v)}</b></p>`).join('')}`;
+}
+function panOut() {
+  const k = PANS[conv.to][1] / PANS[conv.from][1];
+  return Math.abs(k - 1) < .08 ? '<p><b>القالبان متقاربان. استخدمي المقادير نفسها.</b></p>' : `<p>اضربي كل المقادير في:</p><p class="res first"><b>${fmt(niceNumber(k))}</b></p><p class="hint">هذا لارتفاع الكيكة نفسه. ${k > 1 ? 'القالب الأكبر قد يحتاج وقتاً أطول' : 'القالب الأصغر قد ينضج أسرع'}، فافحصيها بعود خشب.</p>`;
+}
+const pick = (f, list, label) => `<select data-conv="${f}" aria-label="${label}">${list.map(([v, n]) => `<option value="${v}" ${String(conv[f]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+const pans = PANS.map((p, i) => [i, ar(p[0]) + ' سم']);
+const convert = () => `<div class="bar">${BACK}</div><h2>تحويل المقاييس</h2>
+  <label class="field"><b>الكمية</b><input type="text" data-conv="n" value="${esc(conv.n)}" autocomplete="off" enterkeyhint="done"></label>
+  <div class="fracs">${['½', '¼', '¾', '⅓', '⅔'].map(f => `<button data-do="convfrac" data-v="${f}">${f}</button>`).join('')}<button data-do="convfrac" data-v="">مسح</button></div>
+  <div class="seg three" id="units">${CONV_UNITS.map(([v, n]) => `<button data-do="convunit" data-v="${v}" aria-pressed="${v === conv.u}">${n}</button>`).join('')}</div>
+  <label class="field"><b>المكوّن</b>${pick('i', CUP_IDS.map(i => [i, cupName(i)]), 'المكوّن')}</label>
+  <div class="card" id="conv-out" aria-live="polite">${convOut()}</div><p class="hint">الوزن تقريبي، لأن الطحين المضغوط في الكوب أثقل. الميزان أدق دائماً.</p>
+  <h3>حرارة الفرن</h3><table><thead><tr><th>مئوية</th><th>فهرنهايت</th><th>الغاز</th><th>الفرن</th></tr></thead><tbody>${OVEN.map(([c, f, g, t]) => `<tr><td>${ar(c)}°</td><td>${ar(f)}°</td><td>${fmt(g)}</td><td>${t}</td></tr>`).join('')}</tbody></table><p class="hint">إذا كان الفرن بمروحة، أنقصي ٢٠ درجة مئوية.</p>
+  <h3>قالبي حجمه مختلف</h3><label class="field"><b>قالب الوصفة</b>${pick('from', pans, 'قالب الوصفة')}</label><label class="field"><b>القالب الذي عندي</b>${pick('to', pans, 'القالب الذي عندي')}</label><div class="card" id="pan-out" aria-live="polite">${panOut()}</div>
+  <h3>مقاسات سريعة</h3><ul class="steps">${['الكوب = ٢٤٠ مل = ١٦ ملعقة كبيرة', 'الملعقة الكبيرة = ٣ ملاعق صغيرة = ١٥ مل', 'الملعقة الصغيرة = ٥ مل', 'البيضة الكبيرة من دون قشر ≈ ٥٠ غ (البياض ٣٣ والصفار ١٧)', 'إصبع الزبدة الأمريكي = [1/2] كوب ≈ ١١٣ غ', 'ظرف الخميرة الفورية (٧ غ) ≈ ٢[1/4] ملعقة صغيرة', 'ظرف البيكنج باودر (١٠ غ) ≈ ملعقتان صغيرتان'].map(x => `<li>${fmt(x)}</li>`).join('')}</ul>
+  <div class="note"><p><b>كيف نقيس الطحين؟</b> نغرفه بالملعقة إلى الكوب من دون ضغط، ثم نمسح الزائد بالسكين.</p></div>`;
+const reconv = () => { save('mama-conv', conv); $('conv-out').innerHTML = convOut(); $('pan-out').innerHTML = panOut(); };
 
 // التسوّق
 const shopping = () => `<div class="bar">${BACK}</div><h2>قائمة التسوّق</h2><form class="ask" data-form="shop"><input type="text" name="t" placeholder="مثال: حليب" aria-label="أضيفي شيئاً للقائمة" autocomplete="off" enterkeyhint="done"><button class="btn main">أضيفي</button></form>
@@ -275,7 +314,7 @@ function route(stay) {
   if (h === '#add' && !draft) draft = load('mama-draft', null) || newDraft();
   if (h === '#add' && draft.isNew && !draft.cat) draft.cat = lastCat;
   const editing = draft && (h === '#add' || h === '#r-' + draft.id);
-  const view = editing ? editor() : k ? cook(k) : r ? recipe(r) : c ? category(c) : h === '#favourites' ? favourites() : h === '#pantry' ? pantry() : /^#swap/.test(h) ? swap() : h === '#shop' ? shopping() : h === '#options' ? options() : null;
+  const view = editing ? editor() : k ? cook(k) : r ? recipe(r) : c ? category(c) : h === '#favourites' ? favourites() : h === '#pantry' ? pantry() : /^#swap/.test(h) ? swap() : h === '#shop' ? shopping() : h === '#convert' ? convert() : h === '#options' ? options() : null;
   const tab = h === '#favourites' ? 'fav' : h === '#pantry' ? 'pantry' : h === '#add' ? 'add' : /^#swap/.test(h) ? 'swap' : h === '#options' ? 'set' : 'home';
   $('home').hidden = view !== null; $('view').hidden = view === null;
   if (view === null) home(); else $('view').innerHTML = view;
@@ -295,6 +334,9 @@ const DO = {
   stop() { timer = null; rang = false; save('mama-timer', null); $('timer').innerHTML = ''; tick(); },
   fav(v, t) { const on = !fav.includes(v); fav = on ? [...fav, v] : fav.filter(x => x !== v); save('mama-fav', fav); t.setAttribute('aria-pressed', on); const s = t.querySelector('span'); if (s) s.textContent = on ? 'في المفضلة' : 'أضيفي للمفضلة'; },
   scale(v) { scale[location.hash.slice(3)] = +v; route(true); },
+  unit(v) { unit = v; save('mama-unit', v); route(true); },
+  convunit(v) { conv.u = v; reconv(); document.querySelectorAll('#units button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); },
+  convfrac(v) { const el = document.querySelector('[data-conv=n]'); el.value = v ? el.value.replace(/[½¼¾⅓⅔]|\s/g, '').replace(/[.,٫،].*/, '') + v : ''; conv.n = el.value; reconv(); if (!v) el.focus(); },
   toshop() { const r = byId(location.hash.slice(3)), t = ticks[r.id]; let n = 0; toShop(r.parts.filter(p => p.t === 'i').flatMap(p => p.x).filter(x => !t.has(n++) && !/^~~/.test(x)).map(x => scaleLine(x, scale[r.id] || 1).replace(/[{}]/g, ''))); },
   next() { step++; route(true); scrollTo(0, 0); }, prev() { step--; route(true); scrollTo(0, 0); }, finish() { DO.back(); },
   timer(v) { try { sound = sound || new AudioContext(); sound.resume(); } catch {} timer = { end: Date.now() + v * 60000, label: plain(byId(location.hash.slice(3)).title) }; rang = false; save('mama-timer', timer); $('timer').innerHTML = ''; tick(); },
@@ -329,6 +371,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.dataset.conv) { conv[t.dataset.conv] = t.value; reconv(); }
   if (t.dataset.f && draft) { const o = t.dataset.i === undefined ? draft : draft.parts[t.dataset.i]; o[t.dataset.f] = t.value; if (t.tagName === 'TEXTAREA') grow(t); keepDraft(); }
 });
 document.addEventListener('change', e => {
