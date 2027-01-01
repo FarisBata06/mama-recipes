@@ -4,6 +4,8 @@ const CATEGORIES = [
   { id: "cakes", name: "كيك" },
   { id: "sweets", name: "حلويات" },
   { id: "pastries", name: "معجنات" },
+  { id: "cooking", name: "طبخات" },
+  { id: "soup", name: "شوربة" },
 ];
 const RECIPES = [
 { id:"vanilla-chocolate-rings", cat:"cakes", title:"كيكة ڤانيلا والشوكلاتة", sub:"حلقات", pages:["oct14"], keys:"كيك ماربل زيبرا",
