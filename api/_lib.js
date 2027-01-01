@@ -15,5 +15,4 @@ export const guard = handler => async request => {
   try { return await handler(request); } catch (e) { console.error(e); return json({ error: 'server' }, 500); }
 };
 export const hasStore = () => Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
-export const hasAI = () => Boolean(process.env.ANTHROPIC_API_KEY);
 export const PHOTO_ID = /^u-[a-z0-9-]{8,40}$/;

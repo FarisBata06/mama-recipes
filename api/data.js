@@ -1,6 +1,6 @@
 // Added and edited recipes live in one private file (data.json). The 12 notebook recipes stay in public/recipes.js.
 import { get, put } from '@vercel/blob';
-import { guard, json, hasStore, hasAI } from './_lib.js';
+import { guard, json, hasStore } from './_lib.js';
 
 const FILE = 'data.json';
 async function read() {
@@ -24,8 +24,8 @@ function clean(r) {
 }
 
 export const GET = guard(async () => {
-  if (!hasStore()) return json({ store: false, ai: hasAI(), recipes: {} });
-  return json({ store: true, ai: hasAI(), recipes: (await read()).recipes });
+  if (!hasStore()) return json({ store: false, recipes: {} });
+  return json({ store: true, recipes: (await read()).recipes });
 });
 
 export const POST = guard(async request => {

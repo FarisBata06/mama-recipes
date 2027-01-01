@@ -6,7 +6,6 @@ A private Arabic recipe app. The repository is private, and the website asks for
 
 1. **Password (required).** Settings → Environment Variables: add `APP_PASSWORD`.
 2. **Storage (needed so added and edited recipes show on every phone).** Storage → Create → Blob → access **Private** → connect it to this project. Without it, new recipes stay on the phone that wrote them.
-3. **AI helper (optional, paid per use).** Environment Variables: add `ANTHROPIC_API_KEY`. It types out recipes from photos; the photos you ask it to read are sent to Anthropic. Everything else, including the substitution guide, works without it.
 
 Redeploy after changing any of these.
 
@@ -17,5 +16,5 @@ Redeploy after changing any of these.
 - `public/kitchen.js`: ingredient names and the substitution guide.
 - `public/logic.js`: search, scaling, timers and ingredient matching.
 - `public/app.js`, `public/style.css`, `public/index.html`: the app.
-- `api/`: saving recipes and photos, and the AI helper.
+- `api/`: saving recipes and photos.
 - `middleware.js`: the password lock.

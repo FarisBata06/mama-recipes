@@ -21,7 +21,7 @@ const catName = id => (CATEGORIES.find(c => c.id === id) || { name: '' }).name;
 
 // ---------- الوصفات: وصفات الدفتر + ما أضيف أو عُدّل ----------
 let over = load('mama-data', {}), pend = load('mama-pend', []), pendPics = load('mama-pend-pics', []);
-let BOOK = [], idx = [], cloud = 'phone', hasAI = false;
+let BOOK = [], idx = [], cloud = 'phone';
 function rebuild() {
   const base = RECIPES.map(r => over[r.id] || r), extra = Object.values(over).filter(r => !RECIPES.some(b => b.id === r.id)).sort((a, b) => a.at - b.at);
   BOOK = [...base, ...extra].filter(r => !r.del);
@@ -46,7 +46,7 @@ async function sync() {
   try {
     const res = await fetch('api/data', { cache: 'no-store' });
     if (res.status === 401 && /vercel\.app$/.test(location.hostname)) { cloud = 'login'; return; }
-    const d = await res.json(); hasAI = !!d.ai;
+    const d = await res.json();
     if (!d.store) { cloud = 'phone'; return; }
     for (const id of [...pendPics]) {
       const b = await photoBlob(id);
@@ -216,7 +216,7 @@ function options() {
 }
 
 // ---------- إضافة وتعديل ----------
-let draft = null, lastCat = '', reading = false;
+let draft = null, lastCat = '';
 const KIND = { i: ['المقادير', 'كل مكوّن في سطر\nمثال:\n٢ كوب طحين\n٣ بيضات'], s: ['الطريقة', 'كل خطوة في سطر'], n: ['ملاحظات', 'أي ملاحظة'] };
 const toDraft = r => ({ id: r.id, cat: r.cat, title: soft(r.title), sub: soft(r.sub || ''), pages: [...(r.pages || [])], check: [...(r.check || [])], parts: r.parts.map(p => ({ t: p.t, h: soft(p.h || ''), text: p.x.map(soft).join('\n'), raw: p.x, rawH: p.h || '' })) });
 const newDraft = () => ({ isNew: 1, id: 'n-' + uid(), cat: lastCat, title: '', sub: '', pages: [], check: [], parts: ['i', 's'].map(t => ({ t, h: KIND[t][0], text: '', raw: [], rawH: '' })) });
@@ -243,8 +243,7 @@ function editor() {
   <div class="savebar"><div class="two"><button class="btn main" data-do="save">${d.isNew ? 'حفظ الوصفة' : 'حفظ التعديلات'}</button><button class="btn" data-do="cancel">${d.isNew ? 'مسح' : 'إلغاء'}</button></div></div></div>`;
 }
 const photos = d => `<div class="row"><button class="btn" data-do="pick">${CAM}${d.pages.length ? 'إضافة صورة أخرى' : 'صوّري أو اختاري صورة'}</button><input type="file" id="file" accept="image/*" multiple hidden></div>
-  ${d.pages.length ? `<div class="shots">${d.pages.map((p, i) => `<div><img src="${photoURL(p)}" alt="صورة ${ar(i + 1)}"><button class="x" data-do="delshot" data-v="${i}" aria-label="حذف الصورة ${ar(i + 1)}">${X}</button></div>`).join('')}</div>` : ''}
-  ${hasAI && d.pages.length ? `<button class="btn" data-do="read" ${reading ? 'disabled' : ''}>${reading ? 'نقرأ الصورة… قد تأخذ دقيقة' : 'اكتبي الوصفة من الصورة تلقائياً'}</button><p class="hint">راجعي الكلمات بعد القراءة، فقد تخطئ في خط اليد.</p>` : ''}`;
+  ${d.pages.length ? `<div class="shots">${d.pages.map((p, i) => `<div><img src="${photoURL(p)}" alt="صورة ${ar(i + 1)}"><button class="x" data-do="delshot" data-v="${i}" aria-label="حذف الصورة ${ar(i + 1)}">${X}</button></div>`).join('')}</div>` : ''}`;
 const grow = el => { const y = scrollY; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; if (scrollY !== y) scrollTo(0, y); };
 function drawEditor() { const y = scrollY; $('view').innerHTML = editor(); document.querySelectorAll('textarea').forEach(grow); scrollTo(0, y); }
 function commit(quiet) {
@@ -260,23 +259,6 @@ function commit(quiet) {
   if (!ok) toast('ذاكرة الهاتف ممتلئة. احذفي بعض الملفات ثم احفظي من جديد.');
   else toast(d.isNew ? 'حُفظت الوصفة' : 'حُفظت التعديلات', 'تراجع', () => { store(before || { ...rec, del: true }); if (!before) { location.hash = 'c-' + rec.cat; } route(true); toast('رجعنا كما كانت'); });
   return rec;
-}
-async function readPhotos() {
-  const d = draft; reading = true; drawEditor(); let msg = 'لم نستطع قراءة الصورة. جرّبي صورة أوضح، أو اكتبي الوصفة.';
-  try {
-    const pics = [];
-    for (const id of d.pages.slice(0, 3)) {
-      const b = await photoBlob(id) || await (await fetch(photoURL(id))).blob();
-      pics.push(await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(b); }));
-    }
-    const r = await fetch('api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ photos: pics }) }), { recipe: got } = await r.json();
-    if (got && got.parts.length) {
-      // الكلمات غير المؤكدة تبقى معلّمة بالأصفر بعد الحفظ
-      const add = got.parts.map(p => ({ t: p.t, h: soft(p.h) || KIND[p.t][0], text: p.x.map(soft).join('\n'), raw: p.x, rawH: p.h }));
-      d.parts = [...d.parts.filter(p => p.text.trim()), ...add]; if (!d.title.trim()) d.title = soft(got.title); msg = d.pages.length > 3 ? 'قرأنا أول ٣ صور فقط. راجعيها ثم احفظيها.' : 'كُتبت الوصفة. راجعيها ثم احفظيها.';
-    }
-  } catch {}
-  reading = false; if (draft === d) { keepDraft(); drawEditor(); } toast(msg);
 }
 
 // ---------- التنقل: كل شاشة لها عنوان بعد # حتى يعمل زر الرجوع في الهاتف ----------
@@ -328,7 +310,7 @@ const DO = {
   delpart(v) { const [p] = draft.parts.splice(v, 1), d = draft; keepDraft(); drawEditor(); if (p.text.trim()) toast('حُذف هذا الجزء', 'تراجع', () => { if (draft !== d) return; d.parts.splice(v, 0, p); keepDraft(); drawEditor(); }); },
   frac(v, t) { const a = document.querySelector(`textarea[data-i="${t.dataset.i}"]`); a.focus(); a.setRangeText(v, a.selectionStart, a.selectionEnd, 'end'); a.dispatchEvent(new Event('input', { bubbles: true })); },
   checked(v) { draft.check.splice(v, 1); drawEditor(); },
-  pick() { $('file').click(); }, delshot(v) { draft.pages.splice(v, 1); keepDraft(); drawEditor(); }, read() { readPhotos(); },
+  pick() { $('file').click(); }, delshot(v) { draft.pages.splice(v, 1); keepDraft(); drawEditor(); },
   save() { const was = draft, rec = commit(); if (!rec) return; if (was.isNew) { location.replace('#r-' + was.id); } else route(true); scrollTo(0, 0); },
   cancel() { const d = draft; if (d.isNew) { localStorage.removeItem('mama-draft'); draft = null; route(true); scrollTo(0, 0); if (d.title || d.pages.length || d.parts.some(p => p.text)) toast('مُسحت الوصفة', 'تراجع', () => { save('mama-draft', d); draft = d; if (location.hash === '#add') route(true); else { draft = null; location.hash = 'add'; } }); } else { const changed = sig(fromDraft(d)) !== sig(byId(d.id)); draft = null; route(true); scrollTo(0, 0); if (changed) toast('أُلغيت التعديلات', 'تراجع', () => { if (location.hash === '#r-' + d.id) { draft = d; route(true); } }); } },
   previous() { const r = over[draft.id], p = r.prev || RECIPES.find(b => b.id === r.id); if (!p) return toast('لا توجد نسخة سابقة'); draft = null; store({ ...p, del: undefined }); route(true); scrollTo(0, 0); toast('رجعت النسخة السابقة', 'تراجع', () => { store(r); route(true); }); },
