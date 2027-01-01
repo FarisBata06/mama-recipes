@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>وصفات ماما</title>
+<meta name="claude:search" content="An Arabic, right-to-left family recipe book app. Browse handwritten recipes by section (cakes, sweets, pastries), search by name or ingredient, tick off ingredients, save favourites and compare each recipe with a photo of the original notebook page. Raspberry and butter-yellow look with an illustrated cake. وصفات كيك وحلويات ومعجنات.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a81241">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0a12);--ink:light-dark(#2b0c17,#ffeef2);--soft:light-dark(#fff3c9,#3a1522);--line:light-dark(#ecd3da,#56273a);--red:#a81241;--link:light-dark(#a81241,#ff9db8);--mute:light-dark(#74505c,#d9b1be);--mark:light-dark(#ffdf70,#7a5600);--fs:19px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.75 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,"IBM Plex Sans Arabic",Tahoma,sans-serif;font-weight:400;line-height:1.25;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffc933;outline-offset:2px}
+.wrap{max-width:980px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--red);color:#fff}
+header .wrap{display:grid;grid-template-columns:1fr minmax(110px,230px);align-items:end;gap:16px;padding-top:20px}
+header h1{font-size:clamp(40px,9vw,64px)}
+header div div{padding-bottom:24px}
+header svg{display:block;width:100%}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+#q{width:100%;height:56px;border:2px solid var(--link);border-radius:14px;padding-inline:18px;background:var(--bg);font-size:19px}
+#q::placeholder{color:var(--mute);opacity:1}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+nav button,.act button,.back{min-height:46px;border:0;border-radius:12px;padding:4px 16px;background:var(--soft);font-weight:600;font-size:17px}
+nav button[aria-pressed=true]{background:var(--red);color:#fff}
+main{padding-block:20px 64px}
+#count{color:var(--mute);margin:0 0 4px;font-size:16px}
+section>h2{font-size:32px;color:var(--link);margin:22px 0 4px}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:32px}
+.list a{display:block;padding:14px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:76px}
+.list b{display:block;font-size:1.15em;line-height:1.4}.list a:hover b{color:var(--link)}
+.list span{color:var(--mute);font-size:16px}
+article{max-width:720px;margin:auto}
+article h2{font-size:clamp(34px,8vw,48px);color:var(--link);margin-top:18px}
+article h3{font-size:1.45em;color:var(--link);margin:28px 0 6px}
+.sub{color:var(--mute);margin:0}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ing,.steps{list-style:none;margin:0;padding:0}
+.ing label{display:flex;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);min-height:52px;cursor:pointer}
+.ing input{flex:none;width:24px;height:24px;accent-color:var(--red);margin:0}
+.ing input:checked+span{opacity:.5}
+.steps li{padding:8px 0;padding-inline-start:26px;position:relative}
+.steps li::before{content:"";position:absolute;inset-inline-start:2px;top:calc(8px + .72em);width:10px;height:10px;border-radius:50%;background:var(--link)}
+.note{background:var(--soft);border-radius:14px;padding:12px 18px;margin:20px 0}.note p{margin:4px 0}
+mark{background:var(--mark);color:inherit;border-radius:5px;padding-inline:4px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;font-size:.82em;font-weight:600;margin-inline:3px}
+.f i{font-style:normal;padding-inline:4px}.f i+i{border-top:2px solid}
+.mix{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.check{border:2px dashed var(--link);border-radius:14px;padding:12px 18px;margin:30px 0}.check h3{margin:0}.check ul{margin:6px 0;padding-inline-start:22px}
+details{margin-top:24px}summary{min-height:48px;cursor:pointer;font-weight:600;color:var(--link)}
+details img{display:block;width:100%;border-radius:10px;margin-top:12px}
+@media(max-width:480px){header .wrap{grid-template-columns:1fr 120px}}
+@media print{header,.bar,.act,.back,details,.check{display:none}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap"><div><h1>وصفات ماما</h1></div>
+<svg viewBox="0 0 230 150" aria-hidden="true">
+<ellipse cx="115" cy="142" rx="108" ry="8" fill="#7d0b2f"/><path d="M14 128h202q-4 14-30 14H44q-26 0-30-14z" fill="#ffc933"/>
+<path d="M38 66h154v62H38z" fill="#6b2f1a"/><path d="M150 66h42v62h-42z" fill="#54220f"/>
+<path d="M38 90h154v10H38z" fill="#fff3c9"/>
+<path d="M32 62q0-18 20-18h126q20 0 20 18v10q0 10-9 10t-9-10q0-6-7-6t-7 6v18q0 9-9 9t-9-9V74q0-7-8-7t-8 7v6q0 9-9 9t-9-9v-7q0-7-8-7t-8 7v22q0 9-9 9t-9-9V73q0-6-7-6t-7 6v3q0 9-9 9t-9-9z" fill="#ffd9e3"/>
+<path d="M52 49h90" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<g fill="#e8265c"><circle cx="70" cy="34" r="13"/><circle cx="115" cy="31" r="14"/><circle cx="160" cy="34" r="13"/></g>
+<g fill="#ff93b0"><circle cx="66" cy="29" r="4"/><circle cx="110" cy="25" r="4"/><circle cx="156" cy="29" r="4"/></g>
+<path d="M70 22q4-14 14-16M115 18q2-12 12-16M160 22q4-14 14-16" stroke="#ffc933" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg></div></header>
+<div id="home">
+<div class="bar"><div class="wrap"><input id="q" type="search" placeholder="ابحث عن وصفة أو مكوّن" aria-label="ابحث عن وصفة أو مكوّن" autocomplete="off"><nav id="cats" aria-label="الأقسام"></nav></div></div>
+<main class="wrap"><p id="count" role="status"></p><div id="out"></div></main>
+</div>
+<main class="wrap" id="view" hidden></main>
+<script src="recipes.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const frac=(a,b)=>`<span class="f"><i>${ar(a)}</i><i>${ar(b)}</i></span>`;
+const fmt=s=>esc(s).replace(/([٠-٩])\[(\d)\/(\d)\]/g,(_,n,a,b)=>`<span class="mix">${n}${frac(a,b)}</span>`).replace(/\[(\d)\/(\d)\]/g,(_,a,b)=>frac(a,b)).replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/\{(.+?)\}/g,'<mark>$1</mark>');
+const plain=s=>s.replace(/[{}~]/g,'');
+// توحيد الحروف حتى لا يؤثر اختلاف الإملاء على البحث
+const norm=s=>plain(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ڤ/g,'ف').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim();
+const same=s=>s.replace(/شو?كو?لا(ته|تا|ه)?/g,'شوكلا').replace(/دقيق(?!ه|ت)/g,'طحين').replace(/زبده/g,'زبد').replace(/صلصه/g,'صوص').replace(/براوينز|براونيز/g,'براوني').replace(/كعكه?/g,'كيكه');
+const idx=RECIPES.map(r=>{const t=norm([r.title,r.sub||'',r.keys||''].join(' ')),b=norm(r.parts.flatMap(p=>[p.h||'',...p.x]).join(' '));return{r,t:t+' '+same(t),b:b+' '+same(b)}});
+let fav=[],size=19,cat='all';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+fav=load('mama-fav',[]);size=load('mama-size',19);
+const setSize=n=>{size=Math.max(17,Math.min(29,n));document.documentElement.style.setProperty('--fs',size+'px');save('mama-size',size)};setSize(size);
+const hit=(w,s)=>{const a=w.replace(/^ال(?=..)/,'');return s.includes(a)||s.includes(same(a))};
+const count=n=>n===1?'وصفة واحدة':n===2?'وصفتان':ar(n)+(n<11?' وصفات':' وصفة');
+function home(){
+  const words=norm($('q').value).split(' ').filter(Boolean);
+  let l=idx.filter(e=>(cat==='all'||cat==='fav'&&fav.includes(e.r.id)||e.r.cat===cat)&&words.every(w=>hit(w,e.t)||hit(w,e.b)));
+  if(words.length)l.sort((a,b)=>words.every(w=>hit(w,b.t))-words.every(w=>hit(w,a.t)));
+  $('cats').innerHTML=[{id:'all',name:'الكل'},...CATEGORIES,{id:'fav',name:'المفضلة'}].map(c=>`<button data-c="${c.id}" aria-pressed="${c.id===cat}">${c.name}</button>`).join('');
+  $('count').textContent=l.length?count(l.length):cat==='fav'&&!words.length?'لا توجد وصفات مفضلة بعد. افتح أي وصفة واضغط «أضف للمفضلة».':'لم نجد وصفة بهذا الاسم. جرّب كلمة أقصر أو اختر «الكل».';
+  const ul=a=>`<ul class="list">${a.map(({r})=>`<li><a href="#r-${r.id}"><b>${fmt(r.title)}</b><span>${r.sub?fmt(r.sub):CATEGORIES.find(c=>c.id===r.cat).name}</span></a></li>`).join('')}</ul>`;
+  $('out').innerHTML=words.length||cat==='fav'?ul(l):CATEGORIES.map(c=>{const a=l.filter(e=>e.r.cat===c.id);return a.length?`<section><h2>${c.name}</h2>${ul(a)}</section>`:''}).join('');
+}
+function show(r){
+  const isFav=()=>fav.includes(r.id)?'إزالة من المفضلة':'أضف للمفضلة';
+  $('view').innerHTML=`<article><button class="back" id="back">رجوع لكل الوصفات</button><h2>${fmt(r.title)}</h2>${r.sub?`<p class="sub">${fmt(r.sub)}</p>`:''}
+  <div class="act"><button id="fav">${isFav()}</button><button id="big">تكبير الخط</button><button id="small">تصغير الخط</button></div>
+  ${r.parts.map(p=>(p.h?`<h3>${fmt(p.h)}</h3>`:'')+(p.t==='i'?`<ul class="ing">${p.x.map(x=>`<li><label><input type="checkbox"><span>${fmt(x)}</span></label></li>`).join('')}</ul>`:p.t==='s'?`<ul class="steps">${p.x.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`:`<div class="note">${p.x.map(x=>`<p>${fmt(x)}</p>`).join('')}</div>`)).join('')}
+  ${r.check?`<div class="check"><h3>للتأكد من الدفتر</h3><ul>${r.check.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div>`:''}
+  <details><summary>صورة الصفحة الأصلية</summary>${r.pages.map(p=>`<img loading="lazy" src="pages/${p}.jpg" alt="صفحة ${esc(plain(r.title))} من الدفتر">`).join('')}</details></article>`;
+  $('back').onclick=()=>{location.hash='top'};
+  $('fav').onclick=e=>{fav=fav.includes(r.id)?fav.filter(x=>x!==r.id):[...fav,r.id];save('mama-fav',fav);e.target.textContent=isFav()};
+  $('big').onclick=()=>setSize(size+2);$('small').onclick=()=>setSize(size-2);
+}
+let y=0,open=false;
+function route(){
+  const r=RECIPES.find(r=>'#r-'+r.id===location.hash);
+  if(r&&!open)y=scrollY;
+  $('home').hidden=$('top').hidden=!!r;$('view').hidden=!r;
+  if(r){show(r);scrollTo(0,0)}else{home();scrollTo(0,y)}
+  open=!!r;
+}
+$('q').oninput=home;
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;home();$('cats').querySelector(`[data-c=${cat}]`).focus()}};
+addEventListener('hashchange',route);
+const hot=window.claude?.hot,start=d=>{if(d?.q)$('q').value=d.q;if(d?.cat)cat=d.cat;route()};
+hot?.snapshot?.(()=>({q:$('q').value,cat}));
+hot?.ready?hot.ready(start):start(hot?.data);
+if('serviceWorker'in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
