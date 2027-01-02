@@ -38,7 +38,7 @@ textarea{display:block;resize:none;overflow:hidden}
 .tiles .wide{grid-column:1/-1;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:20px;min-height:116px}
 .tiles .wide svg{grid-row:1/3}.tiles .wide b{align-self:end}.tiles .wide span{align-self:start}
 .tiles svg{width:74px;height:74px}.tiles b{font-size:1.5rem;color:var(--ink)}.tiles span{color:var(--mute);font-size:.8rem;line-height:1.4}
-.c-cakes{--t:light-dark(#ffdfe8,#4d1b2b)}.c-sweets{--t:light-dark(#ffe9c2,#4a3210)}.c-pastries{--t:light-dark(#f6e6d0,#40301c)}.c-cooking{--t:light-dark(#dff2d8,#213c1c)}.c-soup{--t:light-dark(#dcefff,#16354c)}.c-healthy{--t:light-dark(#e6f5c9,#33420f)}
+.c-cakes{--t:light-dark(#ffdfe8,#4d1b2b)}.c-sweets{--t:light-dark(#ffe9c2,#4a3210)}.c-pastries{--t:light-dark(#f6e6d0,#40301c)}.c-cooking{--t:light-dark(#dff2d8,#213c1c)}.c-soup{--t:light-dark(#dcefff,#16354c)}.c-healthy{--t:light-dark(#e9defc,#3a2460)}
 
 /* القوائم */
 .list{list-style:none;margin:8px 0;padding:0}
