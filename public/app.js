@@ -7,6 +7,7 @@ const ICONS = {
 cakes:'<path d="M8 50h48v6H8z" fill="#ffc933"/><path d="M12 28h40v22H12z" fill="#7a3a20"/><path d="M12 36h40v5H12z" fill="#fff3c9"/><path d="M10 28q0-8 8-8h28q8 0 8 8v5q-4 5-8 0-4 6-9 0-5 7-10 0-5 6-9 0-4 5-8 0z" fill="#ffb3c8"/><circle cx="32" cy="14" r="6" fill="#e8265c"/><path d="M33 9q1-5 6-6" stroke="#4d8a2c" stroke-width="2.500" fill="none"/>',
 sweets:'<path d="M8 32h48l-7 20q-1 3-4 3H19q-3 0-4-3z" fill="#e0a04a"/><path d="M18 34l4 20M32 34v20M46 34l-4 20" stroke="#b9772a" stroke-width="2.500"/><path d="M6 31q0-5 5-5h42q5 0 5 5t-5 5H11q-5 0-5-5z" fill="#f2bd6b"/><path d="M13 26q3-12 19-12t19 12z" fill="#6b2f1a"/><circle cx="24" cy="18" r="5" fill="#e8265c"/><circle cx="38" cy="16" r="5" fill="#e8265c"/>',
 pastries:'<circle cx="32" cy="33" r="24" fill="#e0a04a"/><circle cx="32" cy="33" r="20" fill="#f6cf8b"/><path d="M32 33q4-3 5 2t-6 6-10-7 9-12 16 9-9 18" fill="none" stroke="#8a4a1c" stroke-width="4" stroke-linecap="round"/>',
+healthy:'<path d="M32 20c-5-6-22-5-22 14 0 12 9 24 16 24 3 0 4-1 6-1s3 1 6 1c7 0 16-12 16-24 0-19-17-20-22-14z" fill="#5fae45"/><path d="M44 16.500c6 2 10 8 10 17.500 0 12-9 24-16 24-2 0-3-.5-4-.8 10-6 16-24 10-40.700z" fill="#468a31"/><path d="M32 21q-1-8 2-14" stroke="#6b2f1a" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M35 13q3-9 15-8-2 10-15 8z" fill="#8fd06a"/><path d="M17 33q0-7 6-8" stroke="#d6f2c6" stroke-width="3.500" fill="none" stroke-linecap="round"/>',
 cooking:'<path d="M10 28h44v20q0 8-8 8H18q-8 0-8-8z" fill="#d8452e"/><path d="M42 28h12v20q0 8-8 8h-4z" fill="#ad3220"/><path d="M3 32h8v8H7q-4 0-4-4zM53 32h8v4q0 4-4 4h-4z" fill="#7c2315"/><path d="M8 22h48v7H8z" fill="#f2efe9"/><path d="M14 22q2-10 18-10t18 10z" fill="#d9d3c8"/><circle cx="32" cy="10" r="4" fill="#7c2315"/>',
 soup:'<path d="M22 20q-4-5 0-9t0-8M33 20q-4-5 0-9t0-8M44 20q-4-5 0-9t0-8" stroke="#b9a79c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M6 32h52q0 24-20 24H26Q6 56 6 32z" fill="#2f7fb8"/><path d="M44 32h14q0 24-20 24h-4q10-6 10-24z" fill="#236492"/><ellipse cx="32" cy="32" rx="26" ry="7" fill="#f5f1ea"/><ellipse cx="32" cy="32" rx="21" ry="4.600" fill="#f08a24"/><circle cx="25" cy="32" r="2" fill="#3f8a34"/><circle cx="38" cy="31" r="2" fill="#3f8a34"/>'};
 const pic = c => `<svg class="pic" viewBox="0 0 64 64" aria-hidden="true">${ICONS[c] || ''}</svg>`;
@@ -133,7 +134,7 @@ function home() {
     $('out').innerHTML = l.length ? list(l, 1) : empty('', 'لم نجد هذه الوصفة. جرّبي كلمة أقصر.'); return;
   }
   const last = recent.map(byId).filter(Boolean).slice(0, 3);
-  $('out').innerHTML = `<div class="tiles">${CATEGORIES.map(c => `<a class="c-${c.id}" href="#c-${c.id}">${pic(c.id)}<b>${c.name}</b><span>${count(BOOK.filter(r => r.cat === c.id).length)}</span></a>`).join('')}</div>
+  $('out').innerHTML = `<div class="tiles">${CATEGORIES.map((c, i, l) => `<a class="c-${c.id}${!i || (i === l.length - 1 && i % 2) ? ' wide' : ''}" href="#c-${c.id}">${pic(c.id)}<b>${c.name}</b><span>${count(BOOK.filter(r => r.cat === c.id).length)}</span></a>`).join('')}</div>
   <div class="row"><a class="btn" href="#shop">${CART}قائمة التسوّق</a><a class="btn" href="#convert">${SCALE}تحويل المقاييس</a></div>${last.length ? `<h3>آخر ما فتحتِ</h3>${list(last, 1)}` : ''}`;
 }
 function category(c) {

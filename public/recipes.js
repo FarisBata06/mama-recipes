@@ -6,6 +6,7 @@ const CATEGORIES = [
   { id: "pastries", name: "معجنات" },
   { id: "cooking", name: "طبخات" },
   { id: "soup", name: "شوربة" },
+  { id: "healthy", name: "وصفات صحية" },
 ];
 const RECIPES = [
 { id:"vanilla-chocolate-rings", cat:"cakes", title:"كيكة الڤانيلا والشوكولاتة", sub:"حلقات", pages:["oct14"], keys:"كيك ماربل زيبرا",
